@@ -4,10 +4,11 @@
     "uuid": "centre.mouse@dotrar.tech",
     "url" : "https://github.com/Dotrar/gnome-centre-focus",
     "shell-version": [
-        "42",
-        "41",
-        "40",
-        "3.38",
-        "3.36"
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "50"
     ]
 }

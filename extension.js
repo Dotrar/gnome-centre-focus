@@ -16,16 +16,11 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-/* exported init */
+import Clutter from 'gi://Clutter';
 
-const Meta = imports.gi.Meta;
-const Clutter = imports.gi.Clutter;
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-class Extension {
-    constructor() {
-        this._handler = null;
-    }
-
+export default class CentreFocusExtension extends Extension {
     enable() {
         // when a new window is focused, move the mouse
         // we want a reference to `this` so we will pass
@@ -41,7 +36,10 @@ class Extension {
     }
 
     disable() {
-        global.display.disconnect(this._handler);
+        if (this._handler) {
+            global.display.disconnect(this._handler);
+            this._handler = null;
+        }
         this._seat = null;
     }
     
@@ -54,9 +52,10 @@ class Extension {
         const win_rect = win.get_frame_rect();
         const [x, y] = global.get_pointer();
 
-        //check if the cursor is already in the window 
-        const pointer_rect = new Meta.Rectangle({ x, y, width: 1, height: 1 });
-        if (pointer_rect.intersect(win_rect)[0]){
+        //check if the cursor is already in the window
+        const in_window = x >= win_rect.x && x < win_rect.x + win_rect.width &&
+            y >= win_rect.y && y < win_rect.y + win_rect.height;
+        if (in_window){
             return;
         }
         
@@ -66,8 +65,4 @@ class Extension {
         this._seat.warp_pointer(nx, ny);
     }
 
-}
-
-function init() {
-    return new Extension();
 }
